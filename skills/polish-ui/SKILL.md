@@ -11,14 +11,14 @@ Cite rules as "polish 4". Read the matching file when the work touches its area:
 
 - Any text on screen: [copy.md](copy.md)
 - Laying out a view, cards, tables, columns or dashboards: [layout.md](layout.md)
-- Sidebars, toolbars, menus and lists, or any alignment, padding or "looks off" fix: [alignment.md](alignment.md), with a probe that draws the guide lines and lists every miss
+- Sidebars, toolbars, menus and lists, an icon beside wrapping text, or any alignment, padding or "looks off" fix: [alignment.md](alignment.md), with a probe that draws the guide lines and lists every miss
 - Building or changing a form: [forms.md](forms.md)
 - Interactive controls, states and overlays (focus, contrast, targets, announcements): [access.md](access.md)
 - Web code (React, Tailwind, HTML mockups), including text rendering, icons, motion and the handover scan: [web.md](web.md)
 - Any delete or remove, in every stack: [web.md](web.md#destructive-actions)
 - Landing pages, a new project with no design system, or a review of whether UI looks generated: [tells.md](tells.md)
 
-In other stacks, keep the intent of each web rule and implement it with what the stack offers.
+In other stacks, keep the intent of each web rule and implement it with what the stack offers. Where another design skill disagrees with these rules, these rules win.
 
 ## Before you build a new view
 
@@ -77,4 +77,4 @@ Tell it to load `polish-ui`. If it can't load skills (Claude Design, an external
 
 ## Before you hand over
 
-Check what you changed against the rules that apply, and in web code run the scan at the end of [web.md](web.md#before-you-hand-over). If you can render it, blur a screenshot: the view's subject and its main action are the first two things you see. If you changed a sidebar, toolbar, menu, list, dialog or table, run the alignment pass on it ([alignment.md](alignment.md#alignment-pass)). When implementing, fix in-scope failures and check again. When only reviewing, report findings without editing. Report unresolved and out-of-scope failures, and mark every check you couldn't run "Not verified".
+Check what you changed against the rules that apply, and in web code run the scan at the end of [web.md](web.md#before-you-hand-over). If you can render it, blur a screenshot: the view's subject and its main action are the first two things you see. If the task is an alignment or padding fix, or you built or restructured a sidebar, toolbar, menu, list, dialog or table, run the alignment pass on it ([alignment.md](alignment.md#alignment-pass)). For a smaller edit to one of those, run the probe once on that container at the width it is used at. When implementing, fix in-scope failures and check again. When only reviewing, report findings without editing. Report unresolved and out-of-scope failures, and mark every check you couldn't run "Not verified".

@@ -2,9 +2,9 @@
 
 How polish 11's shared edges are built and checked: every container has two or three named vertical lines, and every item either sits on one or has a written reason not to. Draw the lines first, then move the items. By eye, a pass drifts 2 to 4 px per panel and nobody can say which edge was meant.
 
-This file covers horizontal edges and the vertical centre of rows. Row height, section spacing, hit areas and type size follow the other rules.
+This file covers horizontal edges, the vertical centre of rows and where an icon sits beside wrapping text. Row height, section spacing, hit areas and type size follow the other rules.
 
-Adapted from [pritamux/gridlines](https://github.com/pritamux/gridlines) (MIT, [gridlines/LICENSE](gridlines/LICENSE)), which draws on Karri Saarinen's redraw of the Linear sidebar and the layout chapter of Apple's Human Interface Guidelines.
+Adapted from [pritamux/gridlines](https://github.com/pritamux/gridlines) (MIT, [gridlines/LICENSE](gridlines/LICENSE)), which draws on Karri Saarinen's redraw of the Linear sidebar and the layout chapter of Apple's Human Interface Guidelines. The icon recipe follows [Haz's walkthrough](https://x.com/diegohaz/status/2125355755851153836).
 
 ## The lines
 
@@ -20,6 +20,34 @@ Every container has one **text line** (labels, headings, values, bare icons) and
 - **Nested items indent by exactly one column**: the child's icon sits where the parent's label starts. A child without an icon starts its label on the child text line.
 - **A logo or avatar wider than the icon column** starts on the box line and still puts its name on the text line; size the gap after it.
 - **Trailing badges and counts** sit on the trailing line or the trailing centre line, the same one the toolbar buttons above them use.
+
+### Icons beside text
+
+An icon, avatar, dot or checkbox beside text that can wrap (toasts, alerts, callouts, list rows, menu items with a description) centres on the text's **first line**. Under `align-items: center` it slides down as the text wraps to two or three lines, and a fixed nudge (`margin-top: 4px`) holds for one icon size at one font size. Build the row from the text's own units so it holds at every icon size, font size, width and padding:
+
+```css
+.row {
+  --py: 0.75em;
+  --px: calc(var(--py) + (1lh - 1cap) / 2);
+  display: flex;
+  align-items: start;
+  gap: var(--px);
+  padding: var(--py) var(--px);
+}
+.row-icon {
+  --size: 1.25em; /* any size: 16px, 1cap, 1lh, a 24px avatar */
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin-block: calc((1lh - var(--size)) / 2);
+  margin-inline: calc((1cap - var(--size)) / 2);
+}
+```
+
+- `margin-block` centres the icon on the first line box. An icon taller than the line gets a negative margin and stays centred.
+- `margin-inline` gives every icon a 1cap-wide column, so a 12 px dot, a 16 px glyph and a 24 px avatar in stacked rows centre on one vertical line and their labels start together.
+- `--px` matches the side space to the visible space above the capitals, which is the padding plus `(1lh − 1cap) / 2`. With equal padding on all four sides the text reads as closer to the side. Using `--px` as the gap gives a 1cap icon the same space on all four sides.
+- Put the two classes in the shared row, toast or alert component (polish 8), or in a utility the rows share. Single-line bars follow the bar rules below; the recipe centres them too.
 
 ### Bars and toolbars
 
@@ -58,7 +86,7 @@ Run it when asked to align, fix padding or line things up, when a layout "looks 
    - Live browser: evaluate [gridlines/probe.js](gridlines/probe.js) in the page, then `window.__gridlines()`.
 
    Save captures under `.gridlines/` in the project and keep that folder out of version control. The probe measures ink, not boxes (a glyph's bounds, an SVG's bounds, and for a control with a fill, full border or shadow, the box), and draws per container: lead line and label line in solid red, box line in faint red, icon-column centre in fainter red, trailing line in blue, trailing centre in amber.
-3. **Read.** For each container write down its lines (lead, box, icon centre, label, trailing, trailing centre) and every `MISS`: item, edge (`leading`, `label`, `icon-column`, `trailing`, `vertical-centre`), distance, intended line. Confirm each miss in the capture, since the probe groups rows by centre and can mis-assign an item.
+3. **Read.** For each container write down its lines (lead, box, icon centre, label, trailing, trailing centre) and every `MISS`: item, edge (`leading`, `label`, `icon-column`, `trailing`, `vertical-centre`, `first-line`), distance, intended line. A `first-line` miss is an icon off the centre of the first line of the text beside it; fix it with the recipe in "Icons beside text". Confirm each miss in the capture, since the probe groups rows by centre and can mis-assign an item.
 4. **Decide the lines.** Policy names them: use them. Otherwise a container sharing an edge with a neighbour (stacked panels, toolbar over table) takes the neighbour's line. Otherwise take the line most rows already sit on. Then class every row as edge-positioned or centred; an item 3 px off-centre and 5 px off the edge belongs to neither and reads as a mistake.
 5. **Fix.**
    - Move the outlier, never the majority: if 9 rows sit at 8 px and the tab strip at 20 px, the tab strip moves.

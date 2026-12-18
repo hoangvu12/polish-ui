@@ -4,7 +4,7 @@ How the polish rules are implemented on the web (React, Tailwind, HTML mockups).
 
 ## Components
 
-Use the component library the project already has (shadcn on Radix or Base UI, UI SDK, or another). Its primitives bring keyboard support, accessibility and motion that hand-rolled components miss, so check how the library is used instead of hand-writing ARIA. A project with no library: load `pick-ui-library` before choosing one.
+Use the component library the project already has (shadcn on Radix or Base UI, UI SDK, or another). Its primitives bring keyboard support, accessibility and motion that hand-rolled components miss, so check how the library is used instead of hand-writing ARIA. A project with no library: read `../pick-ui-library/SKILL.md` before choosing one.
 
 ## Pointer cursor
 
@@ -56,11 +56,11 @@ Use the project's type tokens. Where you set text yourself:
 - In single-colour UI icons, replace hardcoded `fill` and `stroke` colours with `currentColor` on import, and keep `fill="none"` and `stroke="none"`. State colour comes from CSS, never from a second asset. Multicolour artwork and logos keep theirs.
 - Where the set has outline and filled variants, outline is the default and fill marks the active or selected state, unless the product already has another convention.
 - Match the stroke of the icons already on the surface. Setting up icons fresh: stroke follows the weight of the text beside it, about 1.5 px beside 400 and 2 px beside 500–600; with Lucide, `absoluteStrokeWidth` keeps that true when an icon is drawn smaller than its grid.
-- Inline icons are 1em to 1.25em of their text.
+- Inline icons are 1em to 1.25em of their text. Beside text that can wrap, they centre on its first line ([alignment.md](alignment.md#icons-beside-text)).
 
 ## Motion
 
-Per polish 17, load the skill that fits. These skills, like `pick-ui-library` and `ask-sonner` on this page, come from [emilkowalski/skills](https://github.com/emilkowalski/skills).
+Per polish 17, load the skill that fits. These skills, like `pick-ui-library` on this page, come from [emilkowalski/skills](https://github.com/emilkowalski/skills).
 
 | Need | Skill |
 |---|---|
@@ -73,17 +73,17 @@ Per polish 17, load the skill that fits. These skills, like `pick-ui-library` an
 
 ## Toasts
 
-Use Sonner (load `ask-sonner`). Position follows the project. Per polish 13, a toast reports something that happened in the background; feedback on an action the person just took stays on the control. An Undo toast may add a shortcut after an item leaves the view, never the only way to recover it ([Destructive actions](#destructive-actions)).
+Use Sonner and read its docs for the API. Position follows the project. Per polish 13, a toast reports something that happened in the background; feedback on an action the person just took stays on the control. An Undo toast may add a shortcut after an item leaves the view, never the only way to recover it ([Destructive actions](#destructive-actions)).
 
 ## Skeletons
 
-Use Skullet: https://skullet.lochie.me/. Read its docs before using it; it has options beyond the defaults.
+Use the project's skeleton component. With none, add Skullet (https://skullet.lochie.me/) as the shared one (polish 8); read its docs first, it has options beyond the defaults.
 
 - The skeleton has the final layout's shape, and content takes over without a layout shift.
 - A refetch keeps the old content on screen instead of going back to the skeleton.
 - Loading rows can't be clicked, tapped or tabbed into.
 
-Large data is where it gets slow. The cost is the switch from skeleton to content, not the sweep animation. These fixes took one app's 100-row tables from 442 ms frames to under 60 ms; treat the numbers as starting points:
+Large data is where it gets slow. The cost is the switch from skeleton to content, not the sweep animation. These fixes keep it smooth; treat the numbers as starting points:
 
 - Large tables fade in as one block, not row by row.
 - Only the first screenful of rows animates in; the rest render a frame later.
