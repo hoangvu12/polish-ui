@@ -1,12 +1,12 @@
 # Tells
 
-A **tell** is a pattern models reach for by default, so it marks a page as generated. One tell alone rarely gives a page away; a page stacking several does. In one study of 120 AI-built pages, 57 showed six or more tells and only 20 showed two or fewer.
+A **tell** is a pattern models reach for by default, so it marks a page as generated. One tell alone rarely gives a page away; a page stacking several does.
 
 A tell stays only when someone chose it: the brand's tokens, the project's design policy or an explicit request (polish 10). Everything else gets the fix in its row. Text tells cost nothing to cut, so cut them on sight. Visual tells (a font, a background, a glow) are never the default you reach for, and stay when the brand already uses them.
 
 When reviewing, count the tells on each page and report the count with the list. Several on one page is the finding, even where each alone would pass.
 
-Claude's own most frequent tells come first: an arrow on button text (on 91% of Opus 5.5 pages in one benchmark) and coloured left-border callouts. Check for these before anything else in work you produced.
+Claude's own most frequent tells come first: an arrow on button text and coloured left-border callouts. Check for these before anything else in work you produced.
 
 ## Words
 

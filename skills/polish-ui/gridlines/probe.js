@@ -7,7 +7,8 @@
 //   window.__gridlines({ draw: true, containers: 'css, selectors' })
 //
 // Returns one entry per container: its dominant lines, every row's edges and
-// vertical-centre spread, and the outliers that miss a line by 2px or more.
+// vertical-centre spread, and the outliers that miss a line by 2px or more,
+// including icons off the first line of the wrapping text beside them.
 window.__gridlines = function (opts = {}) {
   const draw = opts.draw !== false;
   const TOL = 1;
@@ -107,8 +108,37 @@ window.__gridlines = function (opts = {}) {
         }
         return;
       }
-      items.push({ r, kind: "icon", t: `<${el.tagName.toLowerCase()}>` });
+      items.push({ r, kind: "icon", t: `<${el.tagName.toLowerCase()}>`, el });
     });
+
+    // An icon beside wrapping text centres on the text's first line. Find the
+    // text that follows the icon in its own row (the nearest ancestor holding
+    // text to its right) and, when that text spans two or more lines, compare
+    // the icon's centre with the first line's.
+    const firstLine = [];
+    for (const i of items) {
+      if (i.kind !== "icon") continue;
+      for (let a = i.el.parentElement; a && a !== c && c.contains(a); a = a.parentElement) {
+        if (a.getBoundingClientRect().height > 240) break;
+        const lines = [];
+        const w = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+        let t;
+        while ((t = w.nextNode())) {
+          if (!t.textContent.trim() || !t.parentElement || skip(t.parentElement) || !shown(t.parentElement)) continue;
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          for (const r of range.getClientRects())
+            if (r.width > 1 && r.left >= i.r.right - 1 && r.left <= i.r.right + 48) lines.push({ r, t: t.textContent.trim().slice(0, 18) });
+        }
+        if (!lines.length) continue;
+        const tops = new Set(lines.map((l) => Math.round(l.r.top / 4)));
+        if (tops.size >= 2) {
+          const first = lines.reduce((x, y) => (x.r.top <= y.r.top ? x : y));
+          firstLine.push({ icon: i, off: (i.r.top + i.r.bottom) / 2 - (first.r.top + first.r.bottom) / 2, t: first.t });
+        }
+        break;
+      }
+    }
 
     const inside = items.filter(
       (i) =>
@@ -172,7 +202,10 @@ window.__gridlines = function (opts = {}) {
     const outliers = rowEdges.flatMap((e) => {
       const miss = [];
       const leadLine = e.leftKind === "box" ? lines.box : lines.lead;
-      const onALine = [lines.lead, lines.box, lines.label].some((l) => near(e.left, l));
+      // Icons of different widths centred on the icon column are on a line.
+      const onALine =
+        [lines.lead, lines.box, lines.label].some((l) => near(e.left, l)) ||
+        (e.leftKind === "icon" && near(e.iconCentre, lines.iconCentre));
       if (leadLine !== undefined && !onALine)
         miss.push({ y: e.y, edge: "leading", px: e.left, line: leadLine, item: e.lt });
       if (e.label !== undefined && !near(e.label, lines.label))
@@ -185,6 +218,9 @@ window.__gridlines = function (opts = {}) {
         miss.push({ y: e.y, edge: "vertical-centre", px: e.centreSpread, line: 0, item: `${e.lt} … ${e.rt}` });
       return miss;
     });
+    for (const f of firstLine)
+      if (Math.abs(f.off) > TOL)
+        outliers.push({ y: Math.round((f.icon.r.top + f.icon.r.bottom) / 2 - cr.top), edge: "first-line", px: +f.off.toFixed(1), line: 0, item: `${f.icon.t} … ${f.t}` });
 
     const name =
       c.getAttribute("aria-label") ||
